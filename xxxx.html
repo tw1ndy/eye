@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Твинди</title>
+<meta name="claude:search" content="Анимированный красный глаз из текстовых символов на чёрном экране. Зрачок следит за пальцем, глаз моргает и глючит, внизу ссылка на Telegram.">
+<style>
+:root{color-scheme:dark;--bg:#050002;--a:#ff5566}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg)}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+a{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;padding:12px;color:var(--a);font:700 16px monospace;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Красный глаз из символов"></canvas>
+<a href="https://t.me/tw1ndypsyh" target="_blank" rel="noopener">@tw1ndypsyh</a>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),S='01#%&@$8BXkbdho';
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,touch=null,px=0,py=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+c.onpointerdown=c.onpointermove=e=>touch=[e.clientX,e.clientY];
+c.onpointerup=c.onpointercancel=()=>touch=null;
+const start=performance.now();
+let last=0;
+function draw(now){
+  requestAnimationFrame(draw);
+  if(now-last<40)return;last=now;
+  const t=(now-start)/1000;
+  x.fillStyle='#050002';x.fillRect(0,0,W,H);
+  const cw=6,ch=8,a=Math.min(W*.47,H*.65),b=a*.5,cx=W/2,cy=H*.47;
+  x.font='bold 9px monospace';x.textBaseline='top';
+  if(!calm&&t<1.8){
+    x.fillStyle='#3a0610';
+    for(let Y=0;Y<H;Y+=14)for(let X=0;X<W;X+=12)x.fillText('▦',X,Y);
+    x.fillStyle='#050002';x.fillRect(0,cy-30,W,60);
+    x.fillStyle='#ff3344';x.font='bold '+Math.min(W*.085,48)+'px monospace';
+    x.textAlign='center';x.textBaseline='middle';x.fillText('ВАС ОБНАРУЖИЛИ',cx,cy);x.textAlign='left';
+    return;
+  }
+  const gx=touch?Math.max(-1,Math.min(1,(touch[0]-cx)/a)):Math.sin(t*.9)*Math.sin(t*.37);
+  const gy=touch?Math.max(-1,Math.min(1,(touch[1]-cy)/a)):Math.sin(t*.6)*.4;
+  px+=(gx*a*.3-px)*.18;py+=(gy*b*.3-py)*.18;
+  const blink=calm?1:Math.min(1,Math.abs((t%4.3)-4)*7);
+  const glitch=!calm&&Math.random()<.06?Math.random()*H:-99;
+  const ir=b*.82,pr=ir*(.38+(calm?0:Math.sin(t*2.3)*.07));
+  for(let Y=cy-b-32;Y<cy+b+32;Y+=ch){
+    const off=Math.abs(Y-glitch)<20?(Math.random()-.5)*50:0;
+    for(let X=cx-a;X<cx+a;X+=cw){
+      const u=(X-cx)/a,lid=b*(1-u*u)*blink,v=Y-cy;
+      let col;
+      const d=Math.hypot(X-cx-px,v-py);
+      if(Math.abs(v)<lid-6){
+        if(d<pr)continue;
+        if(d<ir)col=d>ir-7||d<pr+7?'#ff2638':(Math.floor(d/9)%2?'#c11a2c':'#e8566a');
+        else col=Math.abs(u)>.75?'#c96a76':'#f4c4ca';
+      }else if(Math.abs(v)<lid+7)col='#ff2638';
+      else if(Math.abs(v)<lid+28&&Math.round((X-cx)/cw)%4===0)col='#8d0f1f';
+      else continue;
+      x.fillStyle=col;
+      x.fillText(S[Math.abs(Math.floor(X*7+Y*13+t*(Math.random()<.1?9:1)))%S.length],X+off,Y);
+    }
+  }
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
